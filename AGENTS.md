@@ -17,4 +17,7 @@
 - **Verify & Release Commands (from `unimotion` root):**
   - Inspect dirty/skip DAG status: `./unimotion release graph`
   - Release affected train(s): `./unimotion release all`
+- **Umbrella Harness & Efficiency Guardrails (Rules 50–52):**
+  - Prefer launching sessions from the `unimotion` umbrella root (`../AGENTS.md`, `../docs/REPO-MAP.md`) for full rules/skills and higher cache hit rates.
+  - Locate symbols with `rg -n` and read narrow line ranges (`<= 250` lines) instead of re-reading full files; use non-interactive flags/timeouts on shell commands; inspect lazy MCP schemas before calling.
 <!-- END UNIMOTION DEPENDENCY TRAIN -->
