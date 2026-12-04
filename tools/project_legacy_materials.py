@@ -10,6 +10,7 @@ Supports:
   - Deterministic byte-for-byte XML output (stdlib-only, zero pip dependencies).
   - Optional GPG detached signing (`--gpg-key`, `--gpg-homedir`).
   - Global GUID uniqueness validation (`--check-unique-guids`).
+  - Public/private strict non-conflicting superset validation (`--check-private-superset`).
 """
 
 from __future__ import annotations
@@ -185,6 +186,119 @@ def check_unique_guids(input_files: Iterable[Path]) -> list[str]:
     return errors
 
 
+def _load_profile_swatches(
+    files: Iterable[Path],
+) -> tuple[dict[str, tuple[str, list[SwatchEntry]]], dict[str, tuple[str, str]]]:
+    """Return (canonical_guid -> (filename, swatches), any_guid -> (owner_canonical_guid, loc))."""
+    by_canonical: dict[str, tuple[str, list[SwatchEntry]]] = {}
+    all_guids: dict[str, tuple[str, str]] = {}
+
+    for src_path in sorted(files, key=lambda p: p.name):
+        root = ET.parse(src_path).getroot()
+        guid_el = root.find(f"{_um('metadata')}/{_um('GUID')}")
+        canonical_guid = (guid_el.text or "").strip().lower() if guid_el is not None else ""
+        if not canonical_guid:
+            continue
+        swatches = _parse_swatches(root)
+        by_canonical[canonical_guid] = (src_path.name, swatches)
+        all_guids[canonical_guid] = (canonical_guid, f"{src_path.name} (<metadata>/<GUID>)")
+        for sw in swatches:
+            all_guids[sw.guid.lower()] = (
+                canonical_guid,
+                f"{src_path.name} (<swatch color_name={sw.color_name!r}>)",
+            )
+
+    return by_canonical, all_guids
+
+
+def check_private_superset(
+    public_files: Iterable[Path],
+    private_files: Iterable[Path],
+) -> list[str]:
+    """Assert private <color_swatches> is a strict non-conflicting superset of public."""
+    public_list = list(public_files)
+    private_list = list(private_files)
+    errors: list[str] = []
+
+    for err in check_unique_guids(private_list):
+        errors.append(f"private repo: {err}")
+
+    pub_profiles, _ = _load_profile_swatches(public_list)
+    priv_profiles, priv_all_guids = _load_profile_swatches(private_list)
+
+    for pub_guid, (pub_file, pub_swatches) in sorted(pub_profiles.items()):
+        # Ensure private does not assign public's canonical GUID to a swatch of another profile
+        if pub_guid in priv_all_guids:
+            owner_guid, loc = priv_all_guids[pub_guid]
+            if owner_guid != pub_guid:
+                errors.append(
+                    f"Conflicting guid '{pub_guid}': public canonical {pub_file} "
+                    f"collides with private {loc}"
+                )
+
+        if not pub_swatches:
+            continue
+
+        if pub_guid not in priv_profiles:
+            errors.append(
+                f"Private repo is missing canonical profile {pub_file} (guid='{pub_guid}')"
+            )
+            continue
+
+        priv_file, priv_swatches = priv_profiles[pub_guid]
+        priv_by_guid = {sw.guid.lower(): sw for sw in priv_swatches}
+        pub_by_guid = {sw.guid.lower(): sw for sw in pub_swatches}
+        pub_by_name = {sw.color_name.lower(): sw for sw in pub_swatches}
+        pub_by_code = {sw.color_code.lower(): sw for sw in pub_swatches}
+
+        for pub_sw in pub_swatches:
+            sg = pub_sw.guid.lower()
+            if sg not in priv_by_guid:
+                if sg in priv_all_guids:
+                    _, loc = priv_all_guids[sg]
+                    errors.append(
+                        f"Conflicting guid '{sg}' in {pub_file}: expected under {priv_file}, "
+                        f"found in private {loc}"
+                    )
+                else:
+                    errors.append(
+                        f"Private {priv_file} is missing public swatch guid='{sg}' "
+                        f"(color_name={pub_sw.color_name!r}, color_code={pub_sw.color_code!r})"
+                    )
+                continue
+
+            priv_sw = priv_by_guid[sg]
+            if priv_sw.color_name != pub_sw.color_name:
+                errors.append(
+                    f"Conflicting color_name for guid='{sg}' in {priv_file}: "
+                    f"public={pub_sw.color_name!r} vs private={priv_sw.color_name!r}"
+                )
+            if priv_sw.color_code.lower() != pub_sw.color_code.lower():
+                errors.append(
+                    f"Conflicting color_code for guid='{sg}' in {priv_file}: "
+                    f"public={pub_sw.color_code!r} vs private={priv_sw.color_code!r}"
+                )
+
+        for priv_sw in priv_swatches:
+            sg = priv_sw.guid.lower()
+            if sg in pub_by_guid:
+                continue
+            pname = priv_sw.color_name.lower()
+            if pname in pub_by_name:
+                errors.append(
+                    f"Conflicting color_name {priv_sw.color_name!r} in private {priv_file}: "
+                    f"guid='{sg}' conflicts with public guid='{pub_by_name[pname].guid}'"
+                )
+            pcode = priv_sw.color_code.lower()
+            if pcode in pub_by_code:
+                errors.append(
+                    f"Conflicting color_code {priv_sw.color_code!r} in private {priv_file}: "
+                    f"guid='{sg}' conflicts with public guid='{pub_by_code[pcode].guid}'"
+                )
+
+    return errors
+
+
 def sign_file_gpg(
     file_path: Path, gpg_key: str, gpg_homedir: Path | None = None
 ) -> Path:
@@ -275,6 +389,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Assert globally unique GUIDs across all canonical profiles and <swatch guid>s.",
     )
+    parser.add_argument(
+        "--check-private-superset",
+        type=Path,
+        default=None,
+        metavar="PRIVATE_DIR",
+        help=(
+            "Assert that PRIVATE_DIR's <color_swatches> is a strict non-conflicting "
+            "superset of --input (zero conflicting guid, color_name, or color_code)."
+        ),
+    )
     return parser
 
 
@@ -296,6 +420,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         if errors:
             for err in errors:
+                print(f"error: {err}", file=sys.stderr)
+            return 1
+
+    if args.check_private_superset is not None:
+        try:
+            private_files = collect_material_files([args.check_private_superset])
+        except FileNotFoundError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        try:
+            superset_errors = check_private_superset(input_files, private_files)
+        except Exception as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        if superset_errors:
+            for err in superset_errors:
                 print(f"error: {err}", file=sys.stderr)
             return 1
 

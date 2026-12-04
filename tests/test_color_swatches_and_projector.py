@@ -93,7 +93,7 @@ class TestColorSwatchesXsd:
     def test_validates_existing_legacy_profiles_without_color_swatches(self) -> None:
         for name in (
             "ultimaker_tough_pla.xml.fdm_material",
-            "ultimaker_tough_pla_black.xml.fdm_material",
+            "ultimaker_petcf_black.xml.fdm_material",
             "ultimaker_tough_pla_175.xml.fdm_material",
         ):
             result = _run_xmllint(COLOR_SWATCHES_XSD, REPO_ROOT / name)
@@ -476,9 +476,9 @@ class TestLegacyProjectorCli:
         (src_dir / "ultimaker_tough_pla_175.xml.fdm_material").write_text(
             xml_175, encoding="utf-8"
         )
-        # Copy a real legacy profile without <color_swatches>
+        # Copy a real standalone profile without <color_swatches> (Pigment Split)
         shutil.copy2(
-            REPO_ROOT / "ultimaker_tough_pla_black.xml.fdm_material",
+            REPO_ROOT / "ultimaker_petcf_black.xml.fdm_material",
             src_dir / "pigment_split_custom.xml.fdm_material",
         )
 
@@ -628,10 +628,21 @@ class TestCheckUniqueGuidsValidator:
         (src_dir / "canonical.xml.fdm_material").write_text(
             CANONICAL_TOUGH_PLA_XML, encoding="utf-8"
         )
-        # Copy real legacy Black whose canonical <GUID> equals canonical.xml's Black <swatch guid>
-        shutil.copy2(
-            REPO_ROOT / "ultimaker_tough_pla_black.xml.fdm_material",
-            src_dir / "ultimaker_tough_pla_black.xml.fdm_material",
+        # Create a legacy Black profile whose canonical <GUID> equals canonical.xml's Black <swatch guid>
+        legacy_black = CANONICAL_TOUGH_PLA_XML.replace(
+            "<GUID>2c31d5ae-a75c-4be6-83bf-377341fc6d24</GUID>",
+            "<GUID>03f24266-0291-43c2-a6da-5211892a2699</GUID>",
+        ).replace(
+            "  <color_swatches schema_version=\"1\">\n"
+            "    <swatch guid=\"03f24266-0291-43c2-a6da-5211892a2699\" color_name=\"Black\" color_code=\"#1a1a1a\"/>\n"
+            "    <swatch guid=\"3c875447-6a4b-4b28-9214-8364e3e36c94\" color_name=\"White\" color_code=\"#f5f5f5\"/>\n"
+            "    <swatch guid=\"6a45e660-7d72-432b-842d-53f5e0c218d5\" color_name=\"Green\" color_code=\"#2e7d32\"/>\n"
+            "    <swatch guid=\"c9f72e71-1d5a-4b2c-9472-5e32b513d82b\" color_name=\"Red\" color_code=\"#c62828\"/>\n"
+            "  </color_swatches>\n",
+            "",
+        )
+        (src_dir / "ultimaker_tough_pla_black.xml.fdm_material").write_text(
+            legacy_black, encoding="utf-8"
         )
 
         res = _run_projector(
@@ -664,3 +675,391 @@ class TestCheckUniqueGuidsValidator:
     def test_real_fdm_materials_repo_has_globally_unique_guids(self) -> None:
         res = _run_projector("--input", str(REPO_ROOT), "--check-unique-guids")
         assert res.returncode == 0, res.stderr
+
+
+class TestCheckPrivateSupersetValidator:
+    """Slice 5 (Wave 2): --check-private-superset public/private superset CI gate."""
+
+    def test_passes_when_private_is_strict_non_conflicting_superset(
+        self, tmp_path: Path
+    ) -> None:
+        pub_dir = tmp_path / "public"
+        priv_dir = tmp_path / "private"
+        pub_dir.mkdir()
+        priv_dir.mkdir()
+
+        (pub_dir / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML, encoding="utf-8"
+        )
+        # Private adds an extra exclusive swatch (e.g. Orange) and an extra private-only profile
+        priv_xml = CANONICAL_TOUGH_PLA_XML.replace(
+            "  </color_swatches>",
+            '    <swatch guid="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" color_name="Orange" color_code="#ff6600"/>\n  </color_swatches>',
+        )
+        (priv_dir / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            priv_xml, encoding="utf-8"
+        )
+
+        res = _run_projector(
+            "--input",
+            str(pub_dir),
+            "--check-private-superset",
+            str(priv_dir),
+        )
+        assert res.returncode == 0, res.stderr
+
+    def test_fails_when_private_is_missing_a_public_swatch(self, tmp_path: Path) -> None:
+        pub_dir = tmp_path / "public"
+        priv_dir = tmp_path / "private"
+        pub_dir.mkdir()
+        priv_dir.mkdir()
+
+        (pub_dir / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML, encoding="utf-8"
+        )
+        # Drop the Red swatch in private
+        priv_xml = CANONICAL_TOUGH_PLA_XML.replace(
+            '    <swatch guid="c9f72e71-1d5a-4b2c-9472-5e32b513d82b" color_name="Red" color_code="#c62828"/>\n',
+            "",
+        )
+        (priv_dir / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            priv_xml, encoding="utf-8"
+        )
+
+        res = _run_projector(
+            "--input",
+            str(pub_dir),
+            "--check-private-superset",
+            str(priv_dir),
+        )
+        assert res.returncode == 1
+        assert "c9f72e71-1d5a-4b2c-9472-5e32b513d82b" in res.stderr
+
+    def test_fails_on_conflicting_color_name_or_color_code_or_guid(
+        self, tmp_path: Path
+    ) -> None:
+        pub_dir = tmp_path / "public"
+        pub_dir.mkdir()
+        (pub_dir / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML, encoding="utf-8"
+        )
+
+        # Case 1: Same GUID, conflicting color_name
+        priv1 = tmp_path / "priv_name_conflict"
+        priv1.mkdir()
+        (priv1 / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML.replace('color_name="Black"', 'color_name="Jet Black"'),
+            encoding="utf-8",
+        )
+        r1 = _run_projector("--input", str(pub_dir), "--check-private-superset", str(priv1))
+        assert r1.returncode == 1
+        assert "color_name" in r1.stderr
+
+        # Case 2: Same GUID, conflicting color_code
+        priv2 = tmp_path / "priv_code_conflict"
+        priv2.mkdir()
+        (priv2 / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML.replace('color_code="#1a1a1a"', 'color_code="#000000"'),
+            encoding="utf-8",
+        )
+        r2 = _run_projector("--input", str(pub_dir), "--check-private-superset", str(priv2))
+        assert r2.returncode == 1
+        assert "color_code" in r2.stderr
+
+        # Case 3: Extra private swatch reusing a public color_name with a different GUID
+        priv3 = tmp_path / "priv_dup_name"
+        priv3.mkdir()
+        (priv3 / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML.replace(
+                "  </color_swatches>",
+                '    <swatch guid="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" color_name="Black" color_code="#111111"/>\n  </color_swatches>',
+            ),
+            encoding="utf-8",
+        )
+        r3 = _run_projector("--input", str(pub_dir), "--check-private-superset", str(priv3))
+        assert r3.returncode == 1
+        assert "color_name" in r3.stderr
+
+        # Case 4: Extra private swatch reusing a public color_code with a different GUID
+        priv4 = tmp_path / "priv_dup_code"
+        priv4.mkdir()
+        (priv4 / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML.replace(
+                "  </color_swatches>",
+                '    <swatch guid="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" color_name="Obsidian" color_code="#1a1a1a"/>\n  </color_swatches>',
+            ),
+            encoding="utf-8",
+        )
+        r4 = _run_projector("--input", str(pub_dir), "--check-private-superset", str(priv4))
+        assert r4.returncode == 1
+        assert "color_code" in r4.stderr
+
+    def test_fails_when_private_missing_canonical_profile(self, tmp_path: Path) -> None:
+        pub_dir = tmp_path / "public"
+        priv_dir = tmp_path / "private_empty"
+        pub_dir.mkdir()
+        priv_dir.mkdir()
+        (pub_dir / "ultimaker_tough_pla.xml.fdm_material").write_text(
+            CANONICAL_TOUGH_PLA_XML, encoding="utf-8"
+        )
+
+        res = _run_projector(
+            "--input",
+            str(pub_dir),
+            "--check-private-superset",
+            str(priv_dir),
+        )
+        assert res.returncode == 1
+        assert "2c31d5ae-a75c-4be6-83bf-377341fc6d24" in res.stderr
+
+
+def _migrated_canonical_profiles() -> list[Path]:
+    """Return all repo .xml.fdm_material files carrying top-level <color_swatches>."""
+    migrated: list[Path] = []
+    for p in sorted(REPO_ROOT.glob("*.xml.fdm_material")):
+        root = ET.parse(p).getroot()
+        if root.find(f"{{{UM_NS}}}color_swatches") is not None:
+            migrated.append(p)
+    return migrated
+
+
+def _canon_xml_element(el: ET.Element | None) -> Any:
+    if el is None:
+        return None
+    return (
+        el.tag,
+        tuple(sorted(el.attrib.items())),
+        (el.text or "").strip(),
+        tuple(_canon_xml_element(child) for child in el),
+    )
+
+
+class TestWave2FullRepoMigrationAndRollback:
+    """Slice 6 (Wave 2): Full-repo XSD, projection parity, Pigment Splits, and A/B rollback."""
+
+    def test_every_migrated_canonical_xml_validates_against_color_swatches_xsd(self) -> None:
+        migrated = _migrated_canonical_profiles()
+        assert len(migrated) == 10, (
+            f"Expected 10 migrated UltiMaker canonical profiles, found {len(migrated)}: "
+            f"{[p.name for p in migrated]}"
+        )
+        for xml_path in migrated:
+            res = _run_xmllint(COLOR_SWATCHES_XSD, xml_path)
+            assert res.returncode == 0, f"{xml_path.name} failed color_swatches.v1.xsd: {res.stderr}"
+
+        # Verify Pigment Splits (differing density) remain standalone canonical XMLs
+        for split_name, expected_density in (
+            ("ultimaker_petcf_black.xml.fdm_material", "1.33"),
+            ("ultimaker_petcf_gray.xml.fdm_material", "1.45"),
+        ):
+            split_path = REPO_ROOT / split_name
+            assert split_path.is_file(), f"Pigment Split must be preserved: {split_name}"
+            res = _run_xmllint(COLOR_SWATCHES_XSD, split_path)
+            assert res.returncode == 0, f"{split_name} failed XSD: {res.stderr}"
+            root = ET.parse(split_path).getroot()
+            assert root.find(f"{{{UM_NS}}}color_swatches") is None
+            assert root.findtext(f"{{{UM_NS}}}properties/{{{UM_NS}}}density") == expected_density
+
+    def test_full_repo_projection_parity_validates_against_legacy_xsd(
+        self, tmp_path: Path
+    ) -> None:
+        migrated = _migrated_canonical_profiles()
+        assert len(migrated) == 10
+
+        out_dir = tmp_path / "projected_legacy"
+        args: list[str] = []
+        expected_swatches: dict[str, dict[str, Any]] = {}
+        for xml_path in migrated:
+            args.extend(["--input", str(xml_path)])
+            root = ET.parse(xml_path).getroot()
+            swatches_el = root.find(f"{{{UM_NS}}}color_swatches")
+            assert swatches_el is not None
+            for sw in swatches_el.findall(f"{{{UM_NS}}}swatch"):
+                expected_swatches[sw.attrib["guid"].lower()] = {
+                    "color_name": sw.attrib["color_name"],
+                    "color_code": sw.attrib["color_code"],
+                    "props": _canon_xml_element(root.find(f"{{{UM_NS}}}properties")),
+                    "settings": _canon_xml_element(root.find(f"{{{UM_NS}}}settings")),
+                }
+
+        res = _run_projector(*args, "--output-dir", str(out_dir))
+        assert res.returncode == 0, res.stderr
+
+        projected_files = sorted(out_dir.glob("*.xml.fdm_material"))
+        assert len(projected_files) == len(migrated) + len(expected_swatches)
+
+        # Projected output must pass global GUID uniqueness
+        uniq_res = _run_projector("--input", str(out_dir), "--check-unique-guids")
+        assert uniq_res.returncode == 0, uniq_res.stderr
+
+        projected_by_guid: dict[str, ET.Element] = {}
+        for pf in projected_files:
+            legacy_res = _run_xmllint(LEGACY_XSD, pf)
+            assert legacy_res.returncode == 0, (
+                f"Projected {pf.name} failed scripts/fdmmaterial.xsd: {legacy_res.stderr}"
+            )
+            pr = ET.parse(pf).getroot()
+            assert pr.attrib["version"] == "1.3"
+            assert pr.find(f"{{{UM_NS}}}color_swatches") is None
+            guid = (pr.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}GUID") or "").strip().lower()
+            projected_by_guid[guid] = pr
+
+        for sw_guid, exp in expected_swatches.items():
+            assert sw_guid in projected_by_guid, f"Missing projected swatch GUID {sw_guid}"
+            pr = projected_by_guid[sw_guid]
+            assert pr.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}name/{{{UM_NS}}}color") == exp["color_name"]
+            assert pr.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}color_code") == exp["color_code"]
+            assert pr.find(f"{{{UM_NS}}}metadata/{{{UM_NS}}}abstract_color") is None
+            assert _canon_xml_element(pr.find(f"{{{UM_NS}}}properties")) == exp["props"]
+            assert _canon_xml_element(pr.find(f"{{{UM_NS}}}settings")) == exp["settings"]
+
+    def test_ab_rootfs_swap_11_3_0_to_12_0_0_to_11_3_0_preserves_nfc_swatches_and_var_lib(
+        self, tmp_path: Path
+    ) -> None:
+        """Simulate ADR-0029 §7 lossless A/B rootfs swap with persistent /var/lib overlay."""
+        migrated = _migrated_canonical_profiles()
+        pigment_splits = [
+            REPO_ROOT / "ultimaker_petcf_black.xml.fdm_material",
+            REPO_ROOT / "ultimaker_petcf_gray.xml.fdm_material",
+        ]
+
+        rootfs_11_3_0 = tmp_path / "rootfs_11_3_0"
+        rootfs_12_0_0 = tmp_path / "rootfs_12_0_0"
+        var_lib = tmp_path / "var_lib_griffin_fdm_materials"
+        rootfs_12_0_0.mkdir()
+        var_lib.mkdir()
+
+        # Slot B (12.0.0): canonical color-agnostic XMLs + Pigment Splits
+        for src in [*migrated, *pigment_splits]:
+            shutil.copy2(src, rootfs_12_0_0 / src.name)
+
+        # Slot A (11.3.0): Build-Time Legacy Projector output from Slot B
+        proj = _run_projector("--input", str(rootfs_12_0_0), "--output-dir", str(rootfs_11_3_0))
+        assert proj.returncode == 0, proj.stderr
+
+        # Persistent /var/lib contains a legacy built-in XML (from pre-12.0.0 sync/USB)
+        # AND a custom 3rd-party profile.
+        legacy_builtin_in_var_lib = var_lib / "ultimaker_tough_pla_black.xml.fdm_material"
+        shutil.copy2(
+            rootfs_11_3_0 / "ultimaker_tough_pla_black.xml.fdm_material",
+            legacy_builtin_in_var_lib,
+        )
+        legacy_builtin_bytes = legacy_builtin_in_var_lib.read_bytes()
+
+        custom_guid = "99999999-8888-4777-8666-555555555555"
+        custom_xml = CANONICAL_TOUGH_PLA_XML.replace(
+            "2c31d5ae-a75c-4be6-83bf-377341fc6d24", custom_guid
+        ).replace(
+            "  <color_swatches schema_version=\"1\">\n"
+            "    <swatch guid=\"03f24266-0291-43c2-a6da-5211892a2699\" color_name=\"Black\" color_code=\"#1a1a1a\"/>\n"
+            "    <swatch guid=\"3c875447-6a4b-4b28-9214-8364e3e36c94\" color_name=\"White\" color_code=\"#f5f5f5\"/>\n"
+            "    <swatch guid=\"6a45e660-7d72-432b-842d-53f5e0c218d5\" color_name=\"Green\" color_code=\"#2e7d32\"/>\n"
+            "    <swatch guid=\"c9f72e71-1d5a-4b2c-9472-5e32b513d82b\" color_name=\"Red\" color_code=\"#c62828\"/>\n"
+            "  </color_swatches>\n",
+            "",
+        )
+        custom_var_lib_file = var_lib / "custom_third_party.xml.fdm_material"
+        custom_var_lib_file.write_text(custom_xml, encoding="utf-8")
+
+        def boot_legacy_11_3_0(rootfs: Path, overlay: Path) -> dict[str, dict[str, str]]:
+            """11.3.0 single-index loader: indexes <metadata>/<GUID> only."""
+            db: dict[str, dict[str, str]] = {}
+            for directory in (rootfs, overlay):
+                for xml_file in sorted(directory.glob("*.xml.fdm_material")):
+                    r = ET.parse(xml_file).getroot()
+                    g = (r.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}GUID") or "").strip().lower()
+                    if g not in db:
+                        db[g] = {
+                            "color": (r.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}name/{{{UM_NS}}}color") or "").strip(),
+                            "density": (r.findtext(f"{{{UM_NS}}}properties/{{{UM_NS}}}density") or "").strip(),
+                            "source": "legacy_direct",
+                        }
+            return db
+
+        def boot_modern_12_0_0(
+            rootfs: Path, overlay: Path
+        ) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]], list[str]]:
+            """12.0.0 2-index loader: canonical_by_guid > swatch_alias_index + in-memory /var/lib shadowing."""
+            canonical_by_guid: dict[str, dict[str, str]] = {}
+            swatch_alias_index: dict[str, dict[str, str]] = {}
+            shadowed: list[str] = []
+
+            for xml_file in sorted(rootfs.glob("*.xml.fdm_material")):
+                r = ET.parse(xml_file).getroot()
+                g = (r.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}GUID") or "").strip().lower()
+                density = (r.findtext(f"{{{UM_NS}}}properties/{{{UM_NS}}}density") or "").strip()
+                canonical_by_guid[g] = {
+                    "color": (r.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}name/{{{UM_NS}}}color") or "").strip(),
+                    "density": density,
+                    "source": "canonical_by_guid",
+                }
+                sw_el = r.find(f"{{{UM_NS}}}color_swatches")
+                if sw_el is not None:
+                    for sw in sw_el.findall(f"{{{UM_NS}}}swatch"):
+                        sg = sw.attrib["guid"].strip().lower()
+                        swatch_alias_index[sg] = {
+                            "canonical_guid": g,
+                            "color": sw.attrib["color_name"],
+                            "density": density,
+                            "source": "swatch_alias_index",
+                        }
+
+            # Non-destructive overlay scan: shadow built-in swatches in memory, NEVER delete /var/lib
+            for xml_file in sorted(overlay.glob("*.xml.fdm_material")):
+                r = ET.parse(xml_file).getroot()
+                g = (r.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}GUID") or "").strip().lower()
+                if g in canonical_by_guid or g in swatch_alias_index:
+                    shadowed.append(xml_file.name)
+                    continue
+                canonical_by_guid[g] = {
+                    "color": (r.findtext(f"{{{UM_NS}}}metadata/{{{UM_NS}}}name/{{{UM_NS}}}color") or "").strip(),
+                    "density": (r.findtext(f"{{{UM_NS}}}properties/{{{UM_NS}}}density") or "").strip(),
+                    "source": "var_lib_custom",
+                }
+
+            return canonical_by_guid, swatch_alias_index, shadowed
+
+        # Collect all 64 real NFC swatch GUIDs across the 10 migrated families
+        all_nfc_swatch_guids: dict[str, str] = {}
+        for xml_path in migrated:
+            r = ET.parse(xml_path).getroot()
+            for sw in r.findall(f"{{{UM_NS}}}color_swatches/{{{UM_NS}}}swatch"):
+                all_nfc_swatch_guids[sw.attrib["guid"].lower()] = sw.attrib["color_name"]
+        assert len(all_nfc_swatch_guids) == 64
+
+        petcf_black_guid = "a6f8d4f1-7205-40cc-b9e5-3bad20bc8011"
+        petcf_gray_guid = "98896281-3972-4dc5-8d6d-76ed417b10ea"
+
+        # Phase 1: Boot 11.3.0 (before upgrade)
+        db_before = boot_legacy_11_3_0(rootfs_11_3_0, var_lib)
+        for sw_guid, color_name in all_nfc_swatch_guids.items():
+            assert sw_guid in db_before, f"11.3.0 pre-upgrade missing NFC swatch {sw_guid}"
+            assert db_before[sw_guid]["color"] == color_name
+        assert db_before[petcf_black_guid]["density"] == "1.33"
+        assert db_before[petcf_gray_guid]["density"] == "1.45"
+        assert custom_guid in db_before
+
+        # Phase 2: Upgrade to 12.0.0 (A/B swap to Slot B)
+        canon_12, alias_12, shadowed = boot_modern_12_0_0(rootfs_12_0_0, var_lib)
+        assert "ultimaker_tough_pla_black.xml.fdm_material" in shadowed
+        assert legacy_builtin_in_var_lib.is_file(), "12.0.0 MUST NOT delete /var/lib files"
+        assert legacy_builtin_in_var_lib.read_bytes() == legacy_builtin_bytes
+
+        for sw_guid, color_name in all_nfc_swatch_guids.items():
+            resolved = canon_12.get(sw_guid) or alias_12.get(sw_guid)
+            assert resolved is not None, f"12.0.0 missing NFC swatch {sw_guid}"
+            assert resolved["color"] == color_name
+        # Pigment Splits resolve via canonical_by_guid with their distinct densities
+        assert canon_12[petcf_black_guid]["density"] == "1.33"
+        assert canon_12[petcf_gray_guid]["density"] == "1.45"
+        assert custom_guid in canon_12
+
+        # Phase 3: Rollback to 11.3.0 (A/B swap back to Slot A)
+        db_after = boot_legacy_11_3_0(rootfs_11_3_0, var_lib)
+        for sw_guid, color_name in all_nfc_swatch_guids.items():
+            assert sw_guid in db_after, f"11.3.0 post-rollback missing NFC swatch {sw_guid}"
+            assert db_after[sw_guid]["color"] == color_name
+        assert db_after[petcf_black_guid]["density"] == "1.33"
+        assert db_after[petcf_gray_guid]["density"] == "1.45"
+        assert custom_guid in db_after
+        assert legacy_builtin_in_var_lib.is_file()

@@ -22,6 +22,17 @@
         <diameter>2.85</diameter>
         <weight>750</weight>
     </properties>
+    <color_swatches schema_version="1">
+        <swatch guid="a8955dc3-9d7e-404d-8c03-0fd6fee7f22d" color_name="Black" color_code="#2a292a"/>
+        <swatch guid="4d816290-ce2e-40e0-8dc8-3f702243131e" color_name="Blue" color_code="#00a3e0"/>
+        <swatch guid="10961c00-3caf-48e9-a598-fa805ada1e8d" color_name="Dark Gray" color_code="#4f5250"/>
+        <swatch guid="7ff6d2c8-d626-48cd-8012-7725fa537cc9" color_name="Green" color_code="#78be20"/>
+        <swatch guid="173a7bae-5e14-470e-817e-08609c61e12b" color_name="Light Gray" color_code="#c5c7c4"/>
+        <swatch guid="00181d6c-7024-479a-8eb7-8a2e38a2619a" color_name="Red" color_code="#c8102e"/>
+        <swatch guid="bd0d9eb3-a920-4632-84e8-dcd6086746c5" color_name="Transparent" color_code="#d0d0d0"/>
+        <swatch guid="881c888e-24fb-4a64-a4ac-d5c95b096cd7" color_name="White" color_code="#f1ece1"/>
+        <swatch guid="b9176a2a-7a0f-4821-9f29-76d882a88682" color_name="Yellow" color_code="#f6b600"/>
+    </color_swatches>
     <settings>
         <!-- Deprime settings -->
         <setting key="anti ooze retract position">-20</setting>

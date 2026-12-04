@@ -22,6 +22,18 @@
         <diameter>2.85</diameter>
         <weight>750</weight>
     </properties>
+    <color_swatches schema_version="1">
+        <swatch guid="2f9d2279-9b0e-4765-bf9b-d1e1e13f3c49" color_name="Black" color_code="#2a292a"/>
+        <swatch guid="7c9575a6-c8d6-40ec-b3dd-18d7956bfaae" color_name="Blue" color_code="#00387b"/>
+        <swatch guid="8b75b775-d3f2-4d0f-8fb2-2a3dd53cf673" color_name="Gray" color_code="#52595d"/>
+        <swatch guid="3400c0d1-a4e3-47de-a444-7b704f287171" color_name="Green" color_code="#61993b"/>
+        <swatch guid="0b4ca6ef-eac8-4b23-b3ca-5f21af00e54f" color_name="Orange" color_code="#ed6b21"/>
+        <swatch guid="7cbdb9ca-081a-456f-a6ba-f73e4e9cb856" color_name="Pearl Gold" color_code="#80643f"/>
+        <swatch guid="5df7afa6-48bd-4c19-b314-839fe9f08f1f" color_name="Red" color_code="#bb1e10"/>
+        <swatch guid="763c926e-a5f7-4ba0-927d-b4e038ea2735" color_name="Silver" color_code="#a1a1a0"/>
+        <swatch guid="5253a75a-27dc-4043-910f-753ae11bc417" color_name="White" color_code="#ecece7"/>
+        <swatch guid="e873341d-d9b8-45f9-9a6f-5609e1bcff68" color_name="Yellow" color_code="#f7b500"/>
+    </color_swatches>
     <settings>
         <!-- Deprime settings -->
         <setting key="anti ooze retract position">-4</setting>

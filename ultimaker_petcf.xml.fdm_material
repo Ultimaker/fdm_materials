@@ -22,6 +22,9 @@
         <diameter>2.85</diameter>
         <weight>750</weight>
     </properties>
+    <color_swatches schema_version="1">
+        <swatch guid="81555f45-354b-42e0-bc0d-e0357cb56dd4" color_name="Blue" color_code="#025669"/>
+    </color_swatches>
     <settings>
         <!-- Deprime settings -->
         <setting key="anti ooze retract position">-16</setting>

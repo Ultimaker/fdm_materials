@@ -22,6 +22,22 @@
         <diameter>2.85</diameter>
         <weight>750</weight>
     </properties>
+    <color_swatches schema_version="1">
+        <swatch guid="5f9f3de0-045b-48d9-84ec-19db92be7603" color_name="Black" color_code="#2a292a"/>
+        <swatch guid="2257ab94-fb27-42e6-865c-05aa6717504b" color_name="Blue" color_code="#005387"/>
+        <swatch guid="e0af2080-29fc-4b18-a5c0-42ca112f507f" color_name="Blue Translucent" color_code="#0033A0"/>
+        <swatch guid="c8394116-30ba-4112-b4d9-8b2394278cb3" color_name="Gray" color_code="#575d5e"/>
+        <swatch guid="c8e4a85e-b256-4468-8516-0aa98c69c7d7" color_name="Green" color_code="#008351"/>
+        <swatch guid="1f3c3be1-2e60-4343-b35d-cb383958d992" color_name="Green Translucent" color_code="#006341"/>
+        <swatch guid="a02a3978-eb33-47ca-b32b-d08b92b58638" color_name="Orange" color_code="#FC4C02"/>
+        <swatch guid="9680dff6-7aa5-400b-982c-40a0de06a718" color_name="Red" color_code="#bb1e10"/>
+        <swatch guid="c8639119-5cae-4f56-9bcf-3bb00e8225fd" color_name="Red Translucent" color_code="#93272C"/>
+        <swatch guid="40a273c6-0e15-4db5-a278-8eb0b4a9e293" color_name="Silver" color_code="#a1a1a0"/>
+        <swatch guid="7418eca4-e2c4-45b1-a022-37180861fd39" color_name="Transparent" color_code="#d0d0d0"/>
+        <swatch guid="61eb5c6c-0110-49de-9756-13b8c7cc2ff1" color_name="White" color_code="#ecece7"/>
+        <swatch guid="218379df-4a67-4668-b5f8-2a14c92bce96" color_name="Yellow" color_code="#f1dd38"/>
+        <swatch guid="d67a3ccb-6b51-4013-bdac-4c59e952aaf4" color_name="Yellow Fluorescent" color_code="#B1D600"/>
+    </color_swatches>
     <settings>
         <!-- Deprime settings -->
         <setting key="anti ooze retract position">0</setting>
