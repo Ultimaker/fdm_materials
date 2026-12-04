@@ -1,0 +1,819 @@
+{
+  "schema_version": 1,
+  "diameter_tolerance_mm": 0.05,
+  "description": "Single cross-language golden conformance suite for ADR-0029 Color-Agnostic Material Profiles, Diameter Safety Gate (±0.05 mm), Swatch Alias Index, Pigment Split precedence, typed advisory color_constraint, Self-Compatible Immutable UFP across 12.0.0+ and 11.3.0, and symmetric .3mf round-trips. Producer-owned in fdm_materials; mirrored read-only into Curator (Catch2), Cura-unimotion (pytest), opinicus (pytest), neoprep (Vitest), and stardust-commons / stardust-cura_connect_api (pytest).",
+  "diameter_safety_gate_vectors": [
+    {
+      "id": "diam_exact_match_175mm",
+      "description": "Exact 1.75 mm job on 1.75 mm NGP direct-drive slot passes Diameter Safety Gate.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 1.75,
+          "supported_filament_diameters_mm": [1.75],
+          "variant": "AA+ 0.4 (1.75)"
+        },
+        "job": {
+          "slicemetadata": {
+            "required_traits": {
+              "schema_version": 1,
+              "must_satisfy": {
+                "extruders": {
+                  "0": {
+                    "filament_diameter_mm": 1.75,
+                    "variant": "AA+ 0.4 (1.75)"
+                  }
+                }
+              }
+            }
+          },
+          "variant_diameter_mm": 1.75
+        }
+      },
+      "expected": {
+        "compatible": true,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "diam_exact_match_285mm",
+      "description": "Exact 2.85 mm job on 2.85 mm slot passes Diameter Safety Gate.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 2.85,
+          "supported_filament_diameters_mm": [2.85],
+          "variant": "AA+ 0.4"
+        },
+        "job": {
+          "slicemetadata": {
+            "required_traits": {
+              "schema_version": 1,
+              "must_satisfy": {
+                "extruders": {
+                  "0": {
+                    "filament_diameter_mm": 2.85,
+                    "variant": "AA+ 0.4"
+                  }
+                }
+              }
+            }
+          },
+          "variant_diameter_mm": 2.85
+        }
+      },
+      "expected": {
+        "compatible": true,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "diam_tolerance_upper_boundary_pass",
+      "description": "Filament diameter +0.05 mm (1.80 mm on 1.75 mm slot) is within inclusive ±0.05 mm tolerance.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 1.75,
+          "supported_filament_diameters_mm": [1.75]
+        },
+        "job": {
+          "gcode_header_diameter_mm": 1.80
+        }
+      },
+      "expected": {
+        "compatible": true,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "diam_tolerance_lower_boundary_pass",
+      "description": "Filament diameter -0.05 mm (2.80 mm on 2.85 mm slot) is within inclusive ±0.05 mm tolerance.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 2.85,
+          "supported_filament_diameters_mm": [2.85]
+        },
+        "job": {
+          "embedded_material_diameter_mm": 2.80
+        }
+      },
+      "expected": {
+        "compatible": true,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "diam_tolerance_exceeded_006mm_block",
+      "description": "Filament diameter +0.06 mm (1.81 mm on 1.75 mm slot) exceeds ±0.05 mm tolerance and hard-blocks.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 1.75,
+          "supported_filament_diameters_mm": [1.75]
+        },
+        "job": {
+          "gcode_header_diameter_mm": 1.81
+        }
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "TRAIT_EXTRUDER_DIAMETER_MISMATCH"
+      }
+    },
+    {
+      "id": "diam_cross_mismatch_285_job_on_175_slot_block",
+      "description": "2.85 mm job dispatched to 1.75 mm NGP slot hard-blocks with TRAIT_EXTRUDER_DIAMETER_MISMATCH.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 1.75,
+          "supported_filament_diameters_mm": [1.75],
+          "variant": "AA+ 0.4 (1.75)"
+        },
+        "job": {
+          "slicemetadata": {
+            "/Cura/slicemetadata.json": {
+              "required_traits": {
+                "schema_version": 1,
+                "must_satisfy": {
+                  "extruders": {
+                    "0": {
+                      "filament_diameter_mm": 2.85,
+                      "variant": "AA+ 0.4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "TRAIT_EXTRUDER_DIAMETER_MISMATCH"
+      }
+    },
+    {
+      "id": "diam_cross_mismatch_175_job_on_285_slot_block",
+      "description": "1.75 mm job dispatched to 2.85 mm slot hard-blocks with TRAIT_EXTRUDER_DIAMETER_MISMATCH.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 2.85,
+          "supported_filament_diameters_mm": [2.85]
+        },
+        "job": {
+          "material_guid": "de031137-a8ca-4a72-bd1b-17bb964033ad"
+        },
+        "material_db": {
+          "de031137-a8ca-4a72-bd1b-17bb964033ad": {
+            "diameter_mm": 1.75
+          }
+        }
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "TRAIT_EXTRUDER_DIAMETER_MISMATCH"
+      }
+    },
+    {
+      "id": "diam_future_300mm_match",
+      "description": "Future 3.00 mm job on 3.00 mm slot passes without hardcoded 1.75/2.85 branching.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 3.0,
+          "supported_filament_diameters_mm": [3.0],
+          "variant": "AA+ 0.4 (3.00)"
+        },
+        "job": {
+          "slicemetadata": {
+            "required_traits": {
+              "schema_version": 1,
+              "must_satisfy": {
+                "extruders": {
+                  "0": {
+                    "filament_diameter_mm": 3.0,
+                    "variant": "AA+ 0.4 (3.00)"
+                  }
+                }
+              }
+            }
+          },
+          "variant_diameter_mm": 3.0
+        }
+      },
+      "expected": {
+        "compatible": true,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "diam_future_300mm_vs_285mm_block",
+      "description": "Future 3.00 mm job on 2.85 mm slot (delta 0.15 mm > 0.05 mm) hard-blocks.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 2.85,
+          "supported_filament_diameters_mm": [2.85]
+        },
+        "job": {
+          "gcode_header_diameter_mm": 3.0
+        }
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "TRAIT_EXTRUDER_DIAMETER_MISMATCH"
+      }
+    },
+    {
+      "id": "diam_variant_diameter_mismatch_block",
+      "description": "Matching filament diameter with mismatched PrintCore variant diameter hard-blocks.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 1.75,
+          "supported_filament_diameters_mm": [1.75],
+          "variant": "AA+ 0.4 (1.75)"
+        },
+        "job": {
+          "gcode_header_diameter_mm": 1.75,
+          "variant_diameter_mm": 2.85
+        }
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "VARIANT_DIAMETER_MISMATCH"
+      }
+    },
+    {
+      "id": "diam_unresolvable_legacy_ufp_on_175_slot_hard_block",
+      "description": "Unresolvable legacy UFP without diameter metadata MUST hard-block on a 1.75 mm slot.",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 1.75,
+          "supported_filament_diameters_mm": [1.75]
+        },
+        "job": {
+          "slicemetadata": null,
+          "gcode_header_diameter_mm": null,
+          "embedded_material_diameter_mm": null,
+          "material_guid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        },
+        "material_db": {}
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "DIAMETER_UNRESOLVABLE_NON_285_SLOT"
+      }
+    },
+    {
+      "id": "diam_unresolvable_legacy_ufp_on_multi_diameter_slot_hard_block",
+      "description": "Unresolvable legacy UFP MUST hard-block on any slot supporting diameters other than strictly [2.85].",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 2.85,
+          "supported_filament_diameters_mm": [1.75, 2.85]
+        },
+        "job": {
+          "slicemetadata": null,
+          "gcode_header_diameter_mm": null,
+          "embedded_material_diameter_mm": null,
+          "material_guid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        },
+        "material_db": {}
+      },
+      "expected": {
+        "compatible": false,
+        "severity": "BLOCKING",
+        "reason_code": "DIAMETER_UNRESOLVABLE_NON_285_SLOT"
+      }
+    },
+    {
+      "id": "diam_unresolvable_legacy_ufp_on_strict_285_only_slot_defaults_285",
+      "description": "Unresolvable legacy UFP defaults to 2.85 mm ONLY on strictly 2.85-only printers (S5/S7/S8/F4).",
+      "input": {
+        "slot": {
+          "filament_diameter_mm": 2.85,
+          "supported_filament_diameters_mm": [2.85]
+        },
+        "job": {
+          "slicemetadata": null,
+          "gcode_header_diameter_mm": null,
+          "embedded_material_diameter_mm": null,
+          "material_guid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        },
+        "material_db": {}
+      },
+      "expected": {
+        "compatible": true,
+        "severity": null,
+        "reason_code": null,
+        "assumed_diameter_mm": 2.85
+      }
+    }
+  ],
+  "swatch_alias_index_vectors": [
+    {
+      "id": "swatch_nfc_spool_guid_resolves_to_canonical_and_color",
+      "description": "Physical NFC spool GUID (Tough PLA Black 2.85 mm) resolves via swatch_alias_index to canonical abstract Tough PLA profile + color metadata.",
+      "input": {
+        "canonical_profiles": [
+          {
+            "guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "diameter_mm": 2.85,
+            "abstract_color": true,
+            "signed": true,
+            "swatches": [
+              {
+                "guid": "03f24266-0291-43c2-a6da-5211892a2699",
+                "color_name": "Black",
+                "color_code": "#2a292a"
+              },
+              {
+                "guid": "3c875447-6a4b-4b28-9214-8364e3e36c94",
+                "color_name": "White",
+                "color_code": "#f5f5f5"
+              }
+            ]
+          }
+        ],
+        "query_guid": "03f24266-0291-43c2-a6da-5211892a2699"
+      },
+      "expected": {
+        "resolved": true,
+        "source": "swatch_alias_index",
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "diameter_mm": 2.85,
+        "color_name": "Black",
+        "color_code": "#2a292a",
+        "synthesized_signature_bytes": ""
+      }
+    },
+    {
+      "id": "swatch_canonical_guid_direct_lookup",
+      "description": "Querying canonical reused abstract GUID resolves directly via canonical_by_guid.",
+      "input": {
+        "canonical_profiles": [
+          {
+            "guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "diameter_mm": 2.85,
+            "abstract_color": true,
+            "signed": true,
+            "swatches": [
+              {
+                "guid": "03f24266-0291-43c2-a6da-5211892a2699",
+                "color_name": "Black",
+                "color_code": "#2a292a"
+              }
+            ]
+          }
+        ],
+        "query_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24"
+      },
+      "expected": {
+        "resolved": true,
+        "source": "canonical_by_guid",
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "diameter_mm": 2.85
+      }
+    },
+    {
+      "id": "swatch_unknown_guid_not_found",
+      "description": "Unknown GUID not in canonical_by_guid or swatch_alias_index returns unresolved.",
+      "input": {
+        "canonical_profiles": [
+          {
+            "guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "diameter_mm": 2.85,
+            "abstract_color": true,
+            "signed": true,
+            "swatches": [
+              {
+                "guid": "03f24266-0291-43c2-a6da-5211892a2699",
+                "color_name": "Black",
+                "color_code": "#2a292a"
+              }
+            ]
+          }
+        ],
+        "query_guid": "99999999-9999-4999-8999-999999999999"
+      },
+      "expected": {
+        "resolved": false
+      }
+    }
+  ],
+  "pigment_split_vectors": [
+    {
+      "id": "pigment_split_canonical_overrides_swatch_alias",
+      "description": "When a pigment (e.g. TiO2 White) is promoted to its own canonical profile, canonical_by_guid MUST supersede any stale swatch_alias_index entry.",
+      "input": {
+        "canonical_profiles": [
+          {
+            "guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "diameter_mm": 2.85,
+            "abstract_color": true,
+            "print_temperature_c": 215,
+            "swatches": [
+              {
+                "guid": "03f24266-0291-43c2-a6da-5211892a2699",
+                "color_name": "Black",
+                "color_code": "#2a292a"
+              },
+              {
+                "guid": "3c875447-6a4b-4b28-9214-8364e3e36c94",
+                "color_name": "White",
+                "color_code": "#f5f5f5"
+              }
+            ]
+          },
+          {
+            "guid": "3c875447-6a4b-4b28-9214-8364e3e36c94",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "color": "White",
+            "diameter_mm": 2.85,
+            "abstract_color": false,
+            "print_temperature_c": 222,
+            "swatches": []
+          }
+        ],
+        "query_guid": "3c875447-6a4b-4b28-9214-8364e3e36c94"
+      },
+      "expected": {
+        "winning_index": "canonical_by_guid",
+        "resolved_canonical_guid": "3c875447-6a4b-4b28-9214-8364e3e36c94",
+        "print_temperature_c": 222
+      }
+    },
+    {
+      "id": "pigment_split_unsplit_sibling_remains_on_parent_canonical",
+      "description": "Non-split sibling swatch (Black) continues to resolve via swatch_alias_index to the parent canonical profile.",
+      "input": {
+        "canonical_profiles": [
+          {
+            "guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "diameter_mm": 2.85,
+            "abstract_color": true,
+            "print_temperature_c": 215,
+            "swatches": [
+              {
+                "guid": "03f24266-0291-43c2-a6da-5211892a2699",
+                "color_name": "Black",
+                "color_code": "#2a292a"
+              }
+            ]
+          },
+          {
+            "guid": "3c875447-6a4b-4b28-9214-8364e3e36c94",
+            "brand": "Ultimaker",
+            "material": "Tough PLA",
+            "color": "White",
+            "diameter_mm": 2.85,
+            "abstract_color": false,
+            "print_temperature_c": 222,
+            "swatches": []
+          }
+        ],
+        "query_guid": "03f24266-0291-43c2-a6da-5211892a2699"
+      },
+      "expected": {
+        "winning_index": "swatch_alias_index",
+        "resolved_canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "print_temperature_c": 215
+      }
+    }
+  ],
+  "color_constraint_vectors": [
+    {
+      "id": "color_constraint_mode_any_matches_any_swatch_same_diameter",
+      "description": "color_constraint mode='any' matches any swatch of the canonical profile with matching diameter without warning.",
+      "input": {
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "diameter_mm": 2.85,
+        "color_constraint": {
+          "mode": "any"
+        },
+        "loaded_bays": [
+          {
+            "bay": 0,
+            "spool_guid": "6a45e660-7d72-432b-842d-53f5e0c218d5",
+            "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "diameter_mm": 2.85,
+            "color_name": "Green"
+          }
+        ]
+      },
+      "expected": {
+        "compatible": true,
+        "selected_bay": 0,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "color_constraint_mode_specific_exact_match",
+      "description": "color_constraint mode='specific' with matching swatch_guid loaded produces exact match with no warning.",
+      "input": {
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "diameter_mm": 2.85,
+        "color_constraint": {
+          "mode": "specific",
+          "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "color_name": "Black"
+        },
+        "loaded_bays": [
+          {
+            "bay": 0,
+            "spool_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+            "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "diameter_mm": 2.85,
+            "color_name": "Black"
+          }
+        ]
+      },
+      "expected": {
+        "compatible": true,
+        "selected_bay": 0,
+        "severity": null,
+        "reason_code": null
+      }
+    },
+    {
+      "id": "color_constraint_mode_specific_single_spool_advisory_warning",
+      "description": "On single-spool printer, mismatched color with matching canonical profile & diameter yields non-blocking ADVISORY warning (overridable).",
+      "input": {
+        "printer_kind": "single_spool",
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "diameter_mm": 2.85,
+        "color_constraint": {
+          "mode": "specific",
+          "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "color_name": "Black"
+        },
+        "loaded_bays": [
+          {
+            "bay": 0,
+            "spool_guid": "c9f72e71-1d5a-4b2c-9472-5e32b513d82b",
+            "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "diameter_mm": 2.85,
+            "color_name": "Red"
+          }
+        ]
+      },
+      "expected": {
+        "compatible": true,
+        "overridable": true,
+        "severity": "ADVISORY",
+        "reason_code": "COLOR_CONSTRAINT_MISMATCH"
+      }
+    },
+    {
+      "id": "color_constraint_mode_specific_material_station_prefers_matching_bay",
+      "description": "On Material Station, mode='specific' selects the bay matching swatch_guid over an earlier bay with another color of the same family.",
+      "input": {
+        "printer_kind": "material_station",
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "diameter_mm": 2.85,
+        "color_constraint": {
+          "mode": "specific",
+          "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "color_name": "Black"
+        },
+        "loaded_bays": [
+          {
+            "bay": 0,
+            "spool_guid": "c9f72e71-1d5a-4b2c-9472-5e32b513d82b",
+            "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "diameter_mm": 2.85,
+            "color_name": "Red"
+          },
+          {
+            "bay": 2,
+            "spool_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+            "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+            "diameter_mm": 2.85,
+            "color_name": "Black"
+          }
+        ]
+      },
+      "expected": {
+        "compatible": true,
+        "selected_bay": 2,
+        "severity": null,
+        "reason_code": null
+      }
+    }
+  ],
+  "self_compatible_immutable_ufp_vectors": [
+    {
+      "id": "ufp_mode_any_on_12_0_0_printer",
+      "description": "Self-Compatible Immutable UFP (mode='any') with reused canonical abstract GUID executes natively on 12.0.0+ without Cloud ZIP rewriting.",
+      "input": {
+        "target_firmware": "12.0.0",
+        "supports_abstract_color": true,
+        "ufp": {
+          "slicemetadata_path": "Cura/slicemetadata.json",
+          "gcode_material_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+          "embedded_xml_kind": "canonical_v1_3",
+          "required_traits": {
+            "schema_version": 1,
+            "must_satisfy": {
+              "extruders": {
+                "0": {
+                  "filament_diameter_mm": 2.85,
+                  "variant": "AA+ 0.4"
+                }
+              }
+            },
+            "advisory": {
+              "extruders": {
+                "0": {
+                  "material_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+                  "color_constraint": {
+                    "mode": "any"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "cloud_zip_rewrite_required": false,
+        "compatible": true,
+        "resolved_canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "color_constraint_mode": "any"
+      }
+    },
+    {
+      "id": "ufp_mode_any_on_11_3_0_printer",
+      "description": "Identical immutable UFP (mode='any') executes natively on 11.3.0 (supports_abstract_color) via reused abstract GUID with zero Cloud ZIP rewriting.",
+      "input": {
+        "target_firmware": "11.3.0",
+        "supports_abstract_color": true,
+        "ufp": {
+          "slicemetadata_path": "/Cura/slicemetadata.json",
+          "gcode_material_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+          "embedded_xml_kind": "canonical_v1_3",
+          "required_traits": {
+            "schema_version": 1,
+            "must_satisfy": {
+              "extruders": {
+                "0": {
+                  "filament_diameter_mm": 2.85,
+                  "variant": "AA+ 0.4"
+                }
+              }
+            },
+            "advisory": {
+              "extruders": {
+                "0": {
+                  "material_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+                  "color_constraint": {
+                    "mode": "any"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "cloud_zip_rewrite_required": false,
+        "compatible": true,
+        "legacy_parser_ignores_color_swatches": true,
+        "matched_abstract_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24"
+      }
+    },
+    {
+      "id": "ufp_mode_specific_on_12_0_0_and_11_3_0_printers",
+      "description": "Self-Compatible Immutable UFP (mode='specific') embeds concrete swatch_guid + projected v1.3 single-swatch XML; 12.0.0+ resolves via swatch_alias_index and 11.3.0 matches concrete spool natively.",
+      "input": {
+        "target_firmware": "11.3.0",
+        "also_verified_on_firmware": "12.0.0",
+        "supports_abstract_color": true,
+        "ufp": {
+          "slicemetadata_path": "Cura/slicemetadata.json",
+          "gcode_material_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "embedded_xml_kind": "projected_single_swatch_v1_3",
+          "required_traits": {
+            "schema_version": 1,
+            "must_satisfy": {
+              "extruders": {
+                "0": {
+                  "filament_diameter_mm": 2.85,
+                  "variant": "AA+ 0.4"
+                }
+              }
+            },
+            "advisory": {
+              "extruders": {
+                "0": {
+                  "material_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+                  "color_constraint": {
+                    "mode": "specific",
+                    "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+                    "color_name": "Black"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "cloud_zip_rewrite_required": false,
+        "compatible": true,
+        "resolved_on_12_0_0_canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "matched_on_11_3_0_spool_guid": "03f24266-0291-43c2-a6da-5211892a2699"
+      }
+    }
+  ],
+  "threemf_roundtrip_vectors": [
+    {
+      "id": "threemf_old_legacy_color_to_new_cura_515",
+      "description": "Opening a legacy .3mf with concrete Tough PLA Black GUID in Cura 5.15+ / NeoPrep resolves via swatch_alias_index to canonical profile + color_constraint mode='specific' with zero duplicate profile creation.",
+      "input": {
+        "direction": "old_to_new",
+        "source_client": "cura_5_10",
+        "target_client": "cura_5_15",
+        "embedded_material_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+        "embedded_color_name": "Black",
+        "embedded_diameter_mm": 2.85
+      },
+      "expected": {
+        "resolved_canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "color_constraint": {
+          "mode": "specific",
+          "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "color_name": "Black"
+        },
+        "duplicate_profile_created": false
+      }
+    },
+    {
+      "id": "threemf_new_mode_any_roundtrip_through_old_cura",
+      "description": "Saving mode='any' in Cura 5.15+ embeds canonical v1.3 XML (reused abstract GUID); old Cura 5.x loads it cleanly ignoring <color_swatches> and re-opening in 5.15+ preserves mode='any'.",
+      "input": {
+        "direction": "new_to_old_to_new",
+        "source_client": "neoprep",
+        "intermediate_client": "cura_5_10",
+        "target_client": "cura_5_15",
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "color_constraint": {
+          "mode": "any"
+        }
+      },
+      "expected": {
+        "embedded_xml_version": "1.3",
+        "embedded_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "old_client_loads_without_error": true,
+        "roundtrip_canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "roundtrip_color_constraint": {
+          "mode": "any"
+        }
+      }
+    },
+    {
+      "id": "threemf_new_mode_specific_roundtrip_through_old_cura",
+      "description": "Saving mode='specific' in Cura 5.15+ embeds projected v1.3 single-swatch XML (concrete swatch_guid); old Cura 5.x loads it as concrete Black and re-opening in 5.15+ restores canonical + mode='specific'.",
+      "input": {
+        "direction": "new_to_old_to_new",
+        "source_client": "cura_5_15",
+        "intermediate_client": "cura_5_10",
+        "target_client": "neoprep",
+        "canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "color_constraint": {
+          "mode": "specific",
+          "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "color_name": "Black"
+        }
+      },
+      "expected": {
+        "embedded_xml_version": "1.3",
+        "embedded_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+        "old_client_loads_without_error": true,
+        "roundtrip_canonical_guid": "2c31d5ae-a75c-4be6-83bf-377341fc6d24",
+        "roundtrip_color_constraint": {
+          "mode": "specific",
+          "swatch_guid": "03f24266-0291-43c2-a6da-5211892a2699",
+          "color_name": "Black"
+        }
+      }
+    }
+  ]
+}
