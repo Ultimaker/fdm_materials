@@ -24,9 +24,8 @@ from pathlib import Path
 # Every shared product/firmware/slicer child repository MUST push ONLY to its
 # dedicated Unimotion development branch — NEVER `main` or `master`.
 ALLOWED_DEV_BRANCHES: dict[str, frozenset[str]] = {
-    # Meta & skills repos
+    # Meta & skills repos (`UltiCortex` also allows PR feature branches below)
     "unimotion": frozenset({"main"}),
-    "UltiCortex": frozenset({"main"}),
     # Bounded Context 1: Preparation & Slicing
     "Cura-unimotion": frozenset({"CURA-13401-unimotion"}),
     "CuraEngine-unimotion": frozenset({"CURA-13401-unimotion"}),
@@ -46,7 +45,7 @@ ALLOWED_DEV_BRANCHES: dict[str, frozenset[str]] = {
     "bench-telemetry": frozenset({"EMB-476-ultimoco-cpp23"}),
     "UltiTools": frozenset({"EMB-476-ultimoco-cpp23"}),
     "opinicus": frozenset({"EMB-476-ultimoco-cpp23"}),
-    "okuda": frozenset({"EMB-476-ultimoco-cpp23"}),
+    "okuda": frozenset({"EMB-476-ultimoco-cpp23", "EMB-619-react-ts-architecture"}),
     "misp-service": frozenset({"EMB-476-ultimoco-cpp23"}),
     "print-process-reporting": frozenset({"EMB-476-ultimoco-cpp23"}),
     "marvin-service": frozenset({"EMB-476-ultimoco-cpp23"}),
@@ -134,6 +133,16 @@ def validate_push_ref(repo_name: str, remote_ref: str, local_sha: str = "") -> t
     # Allow Jedi automated QA recipe branch in jedi-cookbook
     if repo_name == "jedi-cookbook" and branch == "QA_recipes_branch":
         return True, "jedi-cookbook QA_recipes_branch allowed."
+
+    # Allow PR feature branches (e.g. UC-*, EMB-*, CURA-*, unimotion-*) and `main` on UltiCortex
+    if repo_name == "UltiCortex":
+        if branch == "master":
+            return (
+                False,
+                f"UNIMOTION PUSH GUARD VIOLATION ({repo_name}):\n"
+                f"  Refusing to push to `{branch}` in `{repo_name}`.",
+            )
+        return True, f"Push to `{repo_name}` branch `{branch}` allowed."
 
     allowed = ALLOWED_DEV_BRANCHES.get(repo_name)
     if allowed is not None:

@@ -8,11 +8,10 @@ trigger: always_on
 **Applies to**: All main agents and all spawned subagents (`invoke_subagent`, `Task`, `herdr-kanban dispatch`, background workers) across `unimotion` and its 15 child repositories.
 
 ## 1. Mandatory Startup Check (Main Agents & Subagents)
-At the beginning of every session or delegated task, run:
+At the beginning of every session or delegated task, run the compact active-only startup check (avoid dumping full `Done` history via `herdr-kanban board` unless explicitly inspecting the full board — prevents GraphQL rate-limit stalls and 250 KB prompt bloat):
 ```bash
-herdr-kanban board
-herdr-kanban inbox --ack
 ./unimotion kanban context
+herdr-kanban inbox --ack
 ```
 This surfaces:
 - All tickets in `In Progress`, `Ready`, `Blocked`, `Review`, and `Triage` on GitHub Project #7 (`Ultimaker/projects/7`).
