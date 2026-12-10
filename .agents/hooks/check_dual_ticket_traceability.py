@@ -93,12 +93,7 @@ def validate_commit_message(msg: str) -> tuple[bool, str]:
     )
 
 
-def _extract_flag_values(command_str: str, flags: tuple[str, ...]) -> list[str]:
-    """Extract values passed to CLI flags like -m/--message or --title using shlex."""
-    try:
-        tokens = shlex.split(command_str)
-    except ValueError:
-        return []
+def _extract_tokens_flag_values(tokens: list[str], flags: tuple[str, ...]) -> list[str]:
     values: list[str] = []
     i = 0
     while i < len(tokens):
@@ -120,41 +115,117 @@ def _extract_flag_values(command_str: str, flags: tuple[str, ...]) -> list[str]:
     return values
 
 
+def _extract_flag_values(command_str: str, flags: tuple[str, ...]) -> list[str]:
+    """Extract values passed to CLI flags like -m/--message or --title using shlex."""
+    try:
+        tokens = shlex.split(command_str)
+    except ValueError:
+        return []
+    return _extract_tokens_flag_values(tokens, flags)
+
+
+def _split_command_segments(tokens: list[str]) -> list[list[str]]:
+    segments: list[list[str]] = []
+    cur: list[str] = []
+    for tok in tokens:
+        if tok in ("&&", "||", ";", "|", "&"):
+            if cur:
+                segments.append(cur)
+                cur = []
+        else:
+            cur.append(tok)
+    if cur:
+        segments.append(cur)
+    return segments
+
+
+def _git_subcommand_index(seg: list[str]) -> tuple[str | None, int]:
+    """If segment invokes `git`, return `(subcommand, subcommand_idx)` skipping global git flags."""
+    idx = 0
+    while idx < len(seg) and "=" in seg[idx] and not seg[idx].startswith("-"):
+        idx += 1
+    if idx >= len(seg) or seg[idx].rsplit("/", 1)[-1] != "git":
+        return None, -1
+    i = idx + 1
+    flags_with_arg = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"}
+    while i < len(seg):
+        t = seg[i]
+        if t == "--":
+            i += 1
+            break
+        if t in flags_with_arg:
+            i += 2
+            continue
+        if t.startswith("-"):
+            i += 1
+            continue
+        return t, i
+    return None, -1
+
+
 def validate_shell_command(command_str: str) -> tuple[bool, str]:
     """Inspect a shell command in PreToolUse mode for `git commit` or `herdr-kanban deposit`."""
-    if re.search(r"\bgit\s+commit\b", command_str) and ("-m " in command_str or "--message" in command_str):
-        msg_parts = _extract_flag_values(command_str, ("-m", "--message"))
-        if msg_parts:
-            full_msg = "\n\n".join(msg_parts)
-            ok, reason = validate_commit_message(full_msg)
-            if not ok:
-                return False, reason
-        else:
-            ok, reason = validate_commit_message(command_str)
-            if not ok:
-                return False, reason
+    try:
+        tokens = shlex.split(command_str)
+    except ValueError:
+        tokens = []
 
-    if re.search(r"\b(?:herdr-kanban\s+deposit|gh\s+issue\s+create)\b", command_str):
-        titles = _extract_flag_values(command_str, ("--title", "-t"))
-        for title in titles:
-            title_jira = JIRA_KEY_RE.search(title)
-            title_gh = GH_ISSUE_RE.search(title)
-            if title_jira or title_gh:
-                found = [m.group(0) for m in (title_jira, title_gh) if m]
-                return (
-                    False,
-                    "NON-NEGOTIABLE DUAL-TICKET TRACEABILITY VIOLATION (Rule 02):\n"
-                    f"  Ticket numbers ({', '.join(found)}) must NOT be in the Kanban issue `--title`.\n"
-                    "  Keep `--title` clean and put the relevant Jira key (e.g. Jira: EMB-476 or Jira: CURA-13401)\n"
-                    "  in `--body` instead.",
-                )
-        if not JIRA_KEY_RE.search(command_str):
-            return (
-                False,
-                "NON-NEGOTIABLE DUAL-TICKET TRACEABILITY VIOLATION (Rule 02):\n"
-                "  Every Kanban ticket (`herdr-kanban deposit` / `gh issue create`) MUST include\n"
-                "  the relevant Jira ticket key (e.g. Jira: EMB-476 or Jira: CURA-13401) in its `--body`.",
-            )
+    if tokens:
+        for seg in _split_command_segments(tokens):
+            if not seg or "-h" in seg or "--help" in seg:
+                continue
+            head = seg[0].rsplit("/", 1)[-1]
+            if head in ("sh", "bash", "zsh", "dash", "ksh"):
+                for idx, tok in enumerate(seg[1:], start=1):
+                    if (tok == "-c" or (tok.startswith("-") and not tok.startswith("--") and "c" in tok)) and idx + 1 < len(seg):
+                        ok, reason = validate_shell_command(seg[idx + 1])
+                        if not ok:
+                            return False, reason
+                continue
+
+            git_sub, sub_idx = _git_subcommand_index(seg)
+            if git_sub == "commit":
+                commit_args = seg[sub_idx + 1 :]
+                msg_parts = _extract_tokens_flag_values(commit_args, ("-m", "--message"))
+                if msg_parts:
+                    ok, reason = validate_commit_message("\n\n".join(msg_parts))
+                    if not ok:
+                        return False, reason
+            elif git_sub == "push":
+                for arg in seg[sub_idx + 1 :]:
+                    if re.search(r"(?<!:)kanban/issue-\d+\b", arg):
+                        return (
+                            False,
+                            "UNIMOTION PUSH GUARD VIOLATION:\n"
+                            "  Never push ephemeral `kanban/issue-*` worktree branches to `origin`.\n"
+                            "  Use `herdr-kanban done unimotion#<id>` to land onto the repository's Unimotion dev branch.",
+                        )
+
+            is_deposit = head == "herdr-kanban" and len(seg) > 1 and seg[1] == "deposit"
+            is_gh_issue = head == "gh" and len(seg) > 2 and seg[1] == "issue" and seg[2] == "create"
+            if is_deposit or is_gh_issue:
+                titles = _extract_tokens_flag_values(seg, ("--title", "-t"))
+                for title in titles:
+                    title_jira = JIRA_KEY_RE.search(title)
+                    title_gh = GH_ISSUE_RE.search(title)
+                    if title_jira or title_gh:
+                        found = [m.group(0) for m in (title_jira, title_gh) if m]
+                        return (
+                            False,
+                            "NON-NEGOTIABLE DUAL-TICKET TRACEABILITY VIOLATION (Rule 02):\n"
+                            f"  Ticket numbers ({', '.join(found)}) must NOT be in the Kanban issue `--title`.\n"
+                            "  Keep `--title` clean and put the relevant Jira key (e.g. Jira: EMB-476 or Jira: CURA-13401)\n"
+                            "  in `--body` instead.",
+                        )
+                seg_text = " ".join(seg)
+                if not JIRA_KEY_RE.search(seg_text):
+                    return (
+                        False,
+                        "NON-NEGOTIABLE DUAL-TICKET TRACEABILITY VIOLATION (Rule 02):\n"
+                        "  Every Kanban ticket (`herdr-kanban deposit` / `gh issue create`) MUST include\n"
+                        "  the relevant Jira ticket key (e.g. Jira: EMB-476 or Jira: CURA-13401) in its `--body`.",
+                    )
+        return True, "Command complies with Rule 02 dual-ticket traceability."
 
     if re.search(r"\bgit\b[^\n;&|]*\bpush\b[^\n;&|]*\b(?<!:)kanban/issue-\d+\b", command_str):
         return (
@@ -195,18 +266,41 @@ def main() -> int:
             payload = json.loads(raw)
         except json.JSONDecodeError:
             return 0
-        tool_input = payload.get("tool_input") or payload.get("arguments") or {}
+        if not isinstance(payload, dict):
+            return 0
+        is_antigravity = payload.get("toolCall") is not None or payload.get("tool_call") is not None
+        is_copilot = not is_antigravity and (payload.get("toolArgs") is not None or payload.get("toolName") is not None)
+        if is_antigravity:
+            raw_args = (payload.get("toolCall") or payload.get("tool_call") or {}).get("args") or {}
+        elif is_copilot:
+            raw_args = payload.get("toolArgs") or payload.get("tool_args") or {}
+        else:
+            raw_args = payload.get("tool_input") or payload.get("arguments") or {}
+        if isinstance(raw_args, str):
+            try:
+                raw_args = json.loads(raw_args)
+            except json.JSONDecodeError:
+                raw_args = {"command": raw_args}
+        tool_input = raw_args if isinstance(raw_args, dict) else {}
         cmd = (
             tool_input.get("command")
             or tool_input.get("CommandLine")
+            or tool_input.get("commandLine")
             or tool_input.get("cmd")
             or ""
         )
         if cmd:
-            ok, report = validate_shell_command(cmd)
+            ok, report = validate_shell_command(str(cmd))
             if not ok:
+                if is_antigravity:
+                    print(json.dumps({"decision": "deny", "reason": report}))
+                    return 0
+                if is_copilot:
+                    print(json.dumps({"permissionDecision": "deny", "permissionDecisionReason": report}))
+                    return 2
                 print(report, file=sys.stderr)
                 return 2
+        # Silence means "no opinion" across all harnesses (preserves user permission prompts).
         return 0
 
     if args.commit_msg_file:

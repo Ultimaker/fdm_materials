@@ -1,3 +1,8 @@
+---
+name: non-blocking-shell-commands-and-timeouts
+description: Pass non-interactive flags, cap command wait times, and background long-running processes without polling loops.
+trigger: always_on
+---
 # Rule 51: Non-Blocking Shell Commands, Timeouts & Backgrounding
 
 **Applies to**: All main agents and spawned subagents executing `run_command` across `unimotion` and its child repositories (`unimotion#1107`).

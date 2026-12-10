@@ -1,3 +1,8 @@
+---
+name: domain-glossary-and-bounded-contexts
+description: Apply canonical Unified Motion ubiquitous language and bounded-context boundaries across code, docs, and ADRs.
+trigger: model_decision
+---
 # Rule 10: Domain Glossary & Four Bounded Contexts
 
 **Applies to**: All code, comments, documentation, ADRs, and commit messages across `unimotion`.

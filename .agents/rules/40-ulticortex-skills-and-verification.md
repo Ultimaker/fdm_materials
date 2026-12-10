@@ -1,3 +1,8 @@
+---
+name: ulticortex-skills-and-verification
+description: Follow the 3-phase Linked-Knowledge Engineering Loop, load matching UltiCortex skills, and verify Obsidian/Lean 4 deliverable gates.
+trigger: model_decision
+---
 # Rule 40: Linked-Knowledge Engineering Loop, UltiCortex Skills & Deliverable Gates ("Meten is Weten")
 
 **Applies to**: Every main agent and spawned subagent designing, implementing, investigating, or verifying work across `unimotion` and its 15 child repositories.

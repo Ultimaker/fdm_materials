@@ -1,3 +1,8 @@
+---
+name: mcp-schema-and-retry-guardrails
+description: Read lazy MCP tool schemas before invoking call_mcp_tool and cap retries on unavailable MCP servers.
+trigger: always_on
+---
 # Rule 52: MCP Tool Schema Inspection & Retry Cap
 
 **Applies to**: All main agents and spawned subagents calling lazy-loaded MCP tools (`call_mcp_tool`) across `unimotion` and its child repositories (`unimotion#1129`).

@@ -11,7 +11,7 @@
 - **Repository & Dev Branch:** `fdm_materials` (`CURA-13401-unimotion`)
 - **Published Artifacts:** `fdm_materials/<ver>@ultimaker/testing` (`conan`)
 - **Direct Upstream Repos:** *(Leaf repository — no internal Unimotion upstream)*
-- **Downstream Consumer Repos:** `Cura-unimotion`, `Curator`, `neoprep`
+- **Downstream Consumer Repos:** `Cura-unimotion`, `Curator`, `neoprep`, `stardust-digitalfactory`
 - **Affected Release Trains (`herdr-kanban` & Changelogs):** `neoprep`, `slicer`
 - **Docker Build Toolchain:** `fdm_materials/docker_env/Dockerfile`
 - **Verify & Release Commands (from `unimotion` root):**

@@ -1,3 +1,8 @@
+---
+name: targeted-file-navigation-and-umbrella-harness
+description: Consult REPO-MAP.md, run from the unimotion umbrella root, and use targeted line-bounded reads to prevent context churn.
+trigger: always_on
+---
 # Rule 50: Targeted File Navigation & Umbrella Harness Discipline
 
 **Applies to**: All main agents and spawned subagents operating across `unimotion` and its child repositories (`unimotion#1106`).

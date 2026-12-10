@@ -1,3 +1,8 @@
+---
+name: no-hardcoded-user-paths
+description: Prohibit hardcoded machine-local or user-home paths in tracked repository files.
+trigger: always_on
+---
 # Rule 03: No Hardcoded Local User Paths
 
 **Applies to**: All files in `unimotion` (`docs/`, `proofs/`, `scripts/`, `.agents/`, `AGENTS.md`, tests, and configs).
@@ -16,6 +21,5 @@ Never commit hardcoded machine-local or user-home paths such as:
 ## 3. Automated Enforcement
 Enforced mechanically on every commit via:
 - `.agents/hooks/block-absolute-paths.py` + `.agents/hooks/path_scanner.py`
-- `.agents/hooks.json` (`PreCommit`)
 - `.pre-commit-config.yaml` (`block-absolute-paths`)
 - `.git/hooks/pre-commit` (installed by `./unimotion sync`)

@@ -1,3 +1,8 @@
+---
+name: six-lossless-seams-and-wire-contract
+description: Preserve analytical curves, extrusion ramps, and canonical G/M-codes across all six Unified Motion seams without host chord discretization.
+trigger: model_decision
+---
 # Rule 20: Six Lossless Seams & Wire Contract Invariants
 
 **Applies to**: `Cura-unimotion`, `CuraEngine-unimotion`, `opinicus`, `ultimoco`, and `proofs/`.

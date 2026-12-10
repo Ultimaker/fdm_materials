@@ -1,3 +1,8 @@
+---
+name: ip-protection-and-public-cura-hygiene
+description: Keep Lean 4 proofs and ID1-ID28 patent disclosures strictly inside unimotion/proofs and docs, never in public Cura repositories.
+trigger: always_on
+---
 # Rule 30: IP Protection & Public Cura Repository Hygiene
 
 **Applies to**: `Cura-unimotion`, `CuraEngine-unimotion`, `ultimoco`, `proofs/`, and `docs/03-IP-Portfolio/`.
