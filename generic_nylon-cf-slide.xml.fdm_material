@@ -188,5 +188,6 @@ Generic Nylon profile. The data in this file may not be correct for your specifi
                 <setting key="hardware compatible">no</setting>
             </hotend>
         </machine>
+
     </settings>
 </fdmmaterial>

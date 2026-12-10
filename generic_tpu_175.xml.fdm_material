@@ -27,6 +27,6 @@ Generic TPU 95A 1.75mm profile. The data in this file may not be correct for you
         <setting key="adhesion tendency">3</setting>
         <setting key="surface energy">100</setting>
         <cura:setting key="material_crystallinity">true</cura:setting>
-     </settings>
+    </settings>
 
 </fdmmaterial>

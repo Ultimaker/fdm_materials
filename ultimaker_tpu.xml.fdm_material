@@ -23,10 +23,10 @@
         <weight>750</weight>
     </properties>
     <color_swatches schema_version="1">
-        <swatch guid="eff40bcf-588d-420d-a3bc-a5ffd8c7f4b3" color_name="Black" color_code="#0e0e10"/>
-        <swatch guid="5f4a826c-7bfe-460f-8650-a9178b180d34" color_name="Blue" color_code="#00387b"/>
-        <swatch guid="07a4547f-d21f-41a0-8eee-bc92125221b3" color_name="Red" color_code="#a63437"/>
-        <swatch guid="6a2573e6-c8ee-4c66-8029-3ebb3d5adc5b" color_name="White" color_code="#f1ece1"/>
+        <swatch guid="eff40bcf-588d-420d-a3bc-a5ffd8c7f4b3" color_name="Black" color_code="#0e0e10" />
+        <swatch guid="5f4a826c-7bfe-460f-8650-a9178b180d34" color_name="Blue" color_code="#00387b" />
+        <swatch guid="07a4547f-d21f-41a0-8eee-bc92125221b3" color_name="Red" color_code="#a63437" />
+        <swatch guid="6a2573e6-c8ee-4c66-8029-3ebb3d5adc5b" color_name="White" color_code="#f1ece1" />
     </color_swatches>
     <settings>
         <!-- Deprime settings -->

@@ -8,7 +8,7 @@
             <label>Any color PET-CF</label>
         </name>
         <GUID>f0245d40-3657-4615-b9ab-19fc043944ca</GUID>
-        <version>17</version>
+        <version>18</version>
         <color_code>#888888</color_code>
         <description>Ultimaker PET-CF.</description>
         <adhesion_info>Print on bare glass.</adhesion_info>
@@ -22,9 +22,6 @@
         <diameter>2.85</diameter>
         <weight>750</weight>
     </properties>
-    <color_swatches schema_version="1">
-        <swatch guid="81555f45-354b-42e0-bc0d-e0357cb56dd4" color_name="Blue" color_code="#025669"/>
-    </color_swatches>
     <settings>
         <!-- Deprime settings -->
         <setting key="anti ooze retract position">-16</setting>
@@ -157,7 +154,6 @@
             <setting key="different material purge volume">204.16</setting>
             <setting key="same material purge volume">51.04</setting>
             <setting key="purge speed coefficient">40</setting>
-            <setting key="adhesion tendency">0</setting>
             <cura:setting key="material_flow">100</cura:setting>
             <setting key="retraction amount">4</setting>
             <hotend id="AA 0.25">
@@ -205,7 +201,6 @@
             <setting key="same material purge volume">51.04</setting>
             <setting key="purge speed coefficient">40</setting>
             <setting key="retraction amount">4</setting>
-            <setting key="adhesion tendency">0</setting>
             <cura:setting key="material_pressure_advance_factor">0.15</cura:setting>
             <hotend id="AA 0.25">
                 <setting key="hardware compatible">no</setting>

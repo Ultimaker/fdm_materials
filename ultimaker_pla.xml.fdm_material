@@ -23,17 +23,17 @@
         <weight>750</weight>
     </properties>
     <color_swatches schema_version="1">
-        <swatch guid="3ee70a86-77d8-4b87-8005-e4a1bc57d2ce" color_name="Black" color_code="#0e0e10"/>
-        <swatch guid="44a029e6-e31b-4c9e-a12f-9282e29a92ff" color_name="Blue" color_code="#00387b"/>
-        <swatch guid="2433b8fb-dcd6-4e36-9cd5-9f4ee551c04c" color_name="Green" color_code="#61993b"/>
-        <swatch guid="fe3982c8-58f4-4d86-9ac0-9ff7a3ab9cbc" color_name="Magenta" color_code="#bc4077"/>
-        <swatch guid="d9549dba-b9df-45b9-80a5-f7140a9a2f34" color_name="Orange" color_code="#ed6b21"/>
-        <swatch guid="d9fc79db-82c3-41b5-8c99-33b3747b8fb3" color_name="Pearl-White" color_code="#e3d9c6"/>
-        <swatch guid="9cfe5bf1-bdc5-4beb-871a-52c70777842d" color_name="Red" color_code="#bb1e10"/>
-        <swatch guid="0e01be8c-e425-4fb1-b4a3-b79f255f1db9" color_name="Silver Metallic" color_code="#a1a1a0"/>
-        <swatch guid="532e8b3d-5fd4-4149-b936-53ada9bd6b85" color_name="Transparent" color_code="#d0d0d0"/>
-        <swatch guid="e509f649-9fe6-4b14-ac45-d441438cb4ef" color_name="White" color_code="#f1ece1"/>
-        <swatch guid="9c1959d0-f597-46ec-9131-34020c7a54fc" color_name="Yellow" color_code="#f9a800"/>
+        <swatch guid="3ee70a86-77d8-4b87-8005-e4a1bc57d2ce" color_name="Black" color_code="#0e0e10" />
+        <swatch guid="44a029e6-e31b-4c9e-a12f-9282e29a92ff" color_name="Blue" color_code="#00387b" />
+        <swatch guid="2433b8fb-dcd6-4e36-9cd5-9f4ee551c04c" color_name="Green" color_code="#61993b" />
+        <swatch guid="fe3982c8-58f4-4d86-9ac0-9ff7a3ab9cbc" color_name="Magenta" color_code="#bc4077" />
+        <swatch guid="d9549dba-b9df-45b9-80a5-f7140a9a2f34" color_name="Orange" color_code="#ed6b21" />
+        <swatch guid="d9fc79db-82c3-41b5-8c99-33b3747b8fb3" color_name="Pearl-White" color_code="#e3d9c6" />
+        <swatch guid="9cfe5bf1-bdc5-4beb-871a-52c70777842d" color_name="Red" color_code="#bb1e10" />
+        <swatch guid="0e01be8c-e425-4fb1-b4a3-b79f255f1db9" color_name="Silver Metallic" color_code="#a1a1a0" />
+        <swatch guid="532e8b3d-5fd4-4149-b936-53ada9bd6b85" color_name="Transparent" color_code="#d0d0d0" />
+        <swatch guid="e509f649-9fe6-4b14-ac45-d441438cb4ef" color_name="White" color_code="#f1ece1" />
+        <swatch guid="9c1959d0-f597-46ec-9131-34020c7a54fc" color_name="Yellow" color_code="#f9a800" />
     </color_swatches>
     <settings>
         <!-- Deprime settings -->

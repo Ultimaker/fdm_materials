@@ -187,5 +187,6 @@
                 <setting key="hardware compatible">no</setting>
             </hotend>
         </machine>
+
     </settings>
 </fdmmaterial>
