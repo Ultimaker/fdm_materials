@@ -21,6 +21,10 @@
         <density>1.27</density>
         <diameter>2.85</diameter>
         <weight>750</weight>
+        <glass_transition_temperature>80.0</glass_transition_temperature>
+        <flexural_modulus_z>1303</flexural_modulus_z>
+        <bed_adhesion_peel_strength>0.35</bed_adhesion_peel_strength>
+        <elongation_at_break_z>1.4</elongation_at_break_z>
     </properties>
     <color_swatches schema_version="1">
         <swatch guid="a8955dc3-9d7e-404d-8c03-0fd6fee7f22d" color_name="Black" color_code="#2a292a" />

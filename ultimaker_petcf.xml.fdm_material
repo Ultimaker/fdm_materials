@@ -21,6 +21,10 @@
         <density>1.39</density>
         <diameter>2.85</diameter>
         <weight>750</weight>
+        <glass_transition_temperature>78.0</glass_transition_temperature>
+        <flexural_modulus_z>2675</flexural_modulus_z>
+        <bed_adhesion_peel_strength>0.35</bed_adhesion_peel_strength>
+        <elongation_at_break_z>1.9</elongation_at_break_z>
     </properties>
     <settings>
         <!-- Deprime settings -->

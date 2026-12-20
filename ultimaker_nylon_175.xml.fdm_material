@@ -18,6 +18,10 @@
         <density>1.14</density>
         <diameter>1.75</diameter>
         <weight>750</weight>
+        <glass_transition_temperature>55.1</glass_transition_temperature>
+        <flexural_modulus_z>1060</flexural_modulus_z>
+        <bed_adhesion_peel_strength>0.2</bed_adhesion_peel_strength>
+        <elongation_at_break_z>1.7</elongation_at_break_z>
     </properties>
     <settings>
         <setting key="print temperature">245</setting>
