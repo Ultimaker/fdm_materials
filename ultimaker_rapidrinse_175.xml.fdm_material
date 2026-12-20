@@ -18,6 +18,10 @@
         <density>1.23</density>
         <diameter>1.75</diameter>
         <weight>750</weight>
+        <glass_transition_temperature>70.0</glass_transition_temperature>
+        <flexural_modulus_z>1600</flexural_modulus_z>
+        <bed_adhesion_peel_strength>0.3</bed_adhesion_peel_strength>
+        <elongation_at_break_z>2.0</elongation_at_break_z>
     </properties>
 
     <settings>

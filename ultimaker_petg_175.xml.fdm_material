@@ -21,7 +21,7 @@
         <glass_transition_temperature>77.4</glass_transition_temperature>
         <flexural_modulus_z>1489</flexural_modulus_z>
         <bed_adhesion_peel_strength>0.4</bed_adhesion_peel_strength>
-        <elongation_at_break_z>1.8</elongation_at_break_z>
+        <elongation_at_break_z>8.6</elongation_at_break_z>
     </properties>
     <settings>
         <setting key="print temperature">215</setting>
