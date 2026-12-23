@@ -36,7 +36,7 @@ jobs:
   export-unimotion-testing:
     uses: ultimaker/cura-workflows/.github/workflows/conan-recipe-export.yml@main
     with:
-      version: "5.15.0-alpha.106+unimotion"
+      version: "5.15.0-alpha.107+unimotion"
       user: "unimotion"
       channel: "testing"
       private_data: true
