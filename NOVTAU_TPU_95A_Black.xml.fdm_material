@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fdmmaterial version="1.3" xmlns="http://www.ultimaker.com/material">
+    <metadata>
+        <name>
+            <brand>NOVTAU</brand>
+            <material>TPU 95A</material>
+            <color>Black</color>
+            <label>TPU 95A Black</label>
+        </name>
+        <color_code>#000000</color_code>
+        <GUID>9752786b-3d04-4f5e-8fe4-be10263e0b8c</GUID>
+        <adhesion_info />
+        <version>1</version>
+        <description>NOVTAU TPU 95A High-Flow (Shore 95A, 1.75 mm, 1 kg net). Direct-drive recommended. Nozzle: 200-230 C, bed: 25-50 C, drying: 70 C for 8 h. Reference: https://novtau.com/downloads/novtau-tpu-95a-high-flow-tds-v1.pdf</description>
+    </metadata>
+    <properties>
+        <diameter>1.75</diameter>
+        <density>1.24</density>
+        <weight>1000</weight>
+    </properties>
+    <settings>
+        <setting key="standby temperature">175.0</setting>
+        <setting key="print cooling">100.0</setting>
+        <setting key="retraction amount">1.0</setting>
+        <setting key="print temperature">215.0</setting>
+        <setting key="heated bed temperature">35.0</setting>
+        <setting key="retraction speed">20.0</setting>
+    </settings>
+</fdmmaterial>

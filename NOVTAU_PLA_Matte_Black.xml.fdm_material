@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fdmmaterial version="1.3" xmlns="http://www.ultimaker.com/material">
+    <metadata>
+        <name>
+            <brand>NOVTAU</brand>
+            <material>PLA</material>
+            <color>Black</color>
+            <label>PLA Matte Black</label>
+        </name>
+        <color_code>#1A1A1A</color_code>
+        <GUID>328cd8f1-d7f7-49f8-8982-3af26fba4c54</GUID>
+        <adhesion_info />
+        <version>1</version>
+        <description>NOVTAU PLA Matte (1.75 mm, 1 kg net). Nozzle: 190-230 C, bed: 25-60 C, drying: 55 C for 6 h. Reference: https://novtau.com/downloads/novtau-pla-matte-tds-v1.pdf</description>
+    </metadata>
+    <properties>
+        <diameter>1.75</diameter>
+        <density>1.24</density>
+        <weight>1000</weight>
+    </properties>
+    <settings>
+        <setting key="standby temperature">185.0</setting>
+        <setting key="print cooling">100.0</setting>
+        <setting key="retraction amount">3</setting>
+        <setting key="print temperature">210.0</setting>
+        <setting key="heated bed temperature">55.0</setting>
+        <setting key="retraction speed">40.0</setting>
+    </settings>
+</fdmmaterial>
